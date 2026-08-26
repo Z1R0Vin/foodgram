@@ -1,0 +1,58 @@
+version: '3.8'
+
+# Создаем общие тома для данных, статики и картинок
+volumes:
+  pg_data:
+  static:
+  media:
+
+services:
+  # 1. База данных
+  db:
+    container_name: foodgram-db
+    image: postgres:15
+    env_file: .env
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # 2. Наш бэкенд
+  backend:
+    container_name: foodgram-backend
+    build: ../backend/
+    env_file: .env
+    volumes:
+      - static:/backend_static/
+      - media:/app/media/
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # 3. Фронтенд (React)
+  frontend:
+    container_name: foodgram-front
+    env_file: .env
+    build: ../frontend/
+    # Фронтенд собирает файлы и копирует их в общий том static
+    command: sh -c "cp -r /app/build/. /frontend_static/"
+    volumes:
+      - static:/frontend_static
+
+  # 4. Веб-сервер (Nginx)
+  nginx:
+    container_name: foodgram-proxy
+    image: nginx:1.25.4-alpine
+    ports:
+      - "8000:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+      - static:/staticfiles
+      - media:/media
+      - ../docs/:/usr/share/nginx/html/api/docs/
+    depends_on:
+      - backend
+      - frontend
