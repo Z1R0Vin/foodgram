@@ -1,8 +1,7 @@
 from django.contrib.auth import get_user_model
+from recipes.models import Ingredient, Recipe, Tag
 from rest_framework import status
 from rest_framework.test import APITestCase
-
-from recipes.models import Ingredient, Recipe, Tag
 
 User = get_user_model()
 
@@ -82,8 +81,12 @@ class FoodgramAPITests(APITestCase):
             'ingredients': [
                 {'id': self.ingredient.id, 'amount': 3}
             ],
-            'image': 'data:image/png;base64,'
-            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+            'image': (
+                'data:image/png;base64,'
+                'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAf'
+                'FcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAA'
+                'AABJRU5ErkJggg=='
+            )
         }
         response = self.authorized_client.post('/api/recipes/',
                                                data, format='json')

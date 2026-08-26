@@ -4,7 +4,7 @@ from rest_framework import permissions
 
 
 class IsAuthorOrReadOnly(permissions.BasePermission):
-    """Кастомное разрешение: чтение доступно всем, изменение — только автору."""
+    """Кастомное разрешение - чтение доступно всем, изменение только автору."""
 
     def has_permission(self, request, view):
         """Проверяет общие права доступа к эндпоинту."""

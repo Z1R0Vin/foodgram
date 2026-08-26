@@ -1,7 +1,7 @@
 """Главный модуль маршрутизации проекта."""
 
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import include, path
 
 api_urls = [
     path('', include('recipes.urls')),

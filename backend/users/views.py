@@ -2,12 +2,12 @@
 
 from django.shortcuts import get_object_or_404
 from djoser.views import UserViewSet
+from recipes.pagination import CustomPagination
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from recipes.pagination import CustomPagination
 from .models import Subscribe, User
 from .serializers import SubscribeSerializer
 
@@ -52,7 +52,7 @@ class CustomUserViewSet(UserViewSet):
     @action(detail=True, methods=['post', 'delete'],
             permission_classes=[IsAuthenticated])
     def subscribe(self, request, id=None):
-        """Осуществляет подписку на автора (POST) или отписку от него (DELETE)."""
+        """Осуществляет подписку на автора или отписку от него."""
         author = get_object_or_404(User, id=id)
         if request.method == 'POST':
             if request.user == author:

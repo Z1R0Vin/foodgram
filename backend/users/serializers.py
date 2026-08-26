@@ -1,11 +1,12 @@
 """Модуль сериализаторов для работы с пользователями."""
 
 import base64
+
 from django.core.files.base import ContentFile
 from djoser.serializers import UserCreateSerializer, UserSerializer
 from rest_framework import serializers
 
-from .models import User, Subscribe
+from .models import Subscribe, User
 
 
 class Base64ImageField(serializers.ImageField):
@@ -64,7 +65,10 @@ class SubscribeSerializer(CustomUserSerializer):
 
     class Meta(CustomUserSerializer.Meta):
         # Расширяем родительский набор полей новыми атрибутами подписок.
-        fields = CustomUserSerializer.Meta.fields + ('recipes', 'recipes_count')
+        fields = CustomUserSerializer.Meta.fields + (
+            'recipes',
+            'recipes_count',
+        )
 
     def get_recipes(self, obj):
         # Локальный импорт во избежание циклической зависимости.

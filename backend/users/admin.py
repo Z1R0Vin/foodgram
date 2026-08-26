@@ -1,4 +1,4 @@
-"""Модуль настройки панели администратора для моделей пользователей и подписок."""
+"""Модуль настройки панели админ для моделей пользователей и подписок."""
 
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
@@ -8,7 +8,7 @@ from .models import Subscribe, User
 
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
-    """Административная панель для кастомной модели пользователя.
+    """Админ панель для кастомной модели пользователя.
 
     Наследуется от BaseUserAdmin для сохранения стандартного функционала
     безопасности, работы с паролями и прав доступа Django.
@@ -30,7 +30,7 @@ class UserAdmin(BaseUserAdmin):
 
 @admin.register(Subscribe)
 class SubscribeAdmin(admin.ModelAdmin):
-    """Административная панель для управления подписками пользователей."""
+    """Админ панель для управления подписками пользователей."""
 
     # Колонки, отображаемые в таблице списка подписок
     list_display = ('id', 'user', 'author')
