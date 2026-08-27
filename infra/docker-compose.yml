@@ -23,7 +23,6 @@ services:
   # 2. Наш бэкенд
   backend:
     container_name: foodgram-backend
-    build: ../backend/
     env_file: .env
     volumes:
       - static:/backend_static/
@@ -36,7 +35,6 @@ services:
   frontend:
     container_name: foodgram-front
     env_file: .env
-    build: ../frontend/
     # Фронтенд собирает файлы и копирует их в общий том static
     command: sh -c "cp -r /app/build/. /frontend_static/"
     volumes:
