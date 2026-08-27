@@ -22,6 +22,7 @@ services:
 
   # 2. Наш бэкенд
   backend:
+    image: z1r0vin/foodgram_backend:latest
     container_name: foodgram-backend
     env_file: .env
     volumes:
@@ -33,6 +34,7 @@ services:
 
   # 3. Фронтенд (React)
   frontend:
+    image: z1r0vin/foodgram_frontend:latest
     container_name: foodgram-front
     env_file: .env
     # Фронтенд собирает файлы и копирует их в общий том static
@@ -43,7 +45,7 @@ services:
   # 4. Веб-сервер (Nginx)
   nginx:
     container_name: foodgram-proxy
-    image: nginx:1.25.4-alpine
+    image: z1r0vin/foodgram_gateway:latest
     ports:
       - "8000:80"
     volumes:
