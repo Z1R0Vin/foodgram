@@ -45,20 +45,23 @@ class RecipeAdmin(admin.ModelAdmin):
     inlines = (RecipeIngredientInline,)
 
     @admin.display(description='В избранном')
-    def get_favorite_count(self, obj):
+    def get_favorite_count(self, recipe):
         """Возвращает общее количество добавлений рецепта в избранное."""
-        return obj.favorites.count()
+        return recipe.favorites.count()
+
+
+class BaseUserRecipeAdmin(admin.ModelAdmin):
+    """Базовый класс админ-панели для связей пользователя и рецепта."""
+    list_display = ('id', 'user', 'recipe')
 
 
 @admin.register(Favorite)
-class FavoriteAdmin(admin.ModelAdmin):
+class FavoriteAdmin(BaseUserRecipeAdmin):
     """Админ-панель для управления избранными рецептами пользователей."""
-
-    list_display = ('id', 'user', 'recipe')
+    pass
 
 
 @admin.register(ShoppingCart)
-class ShoppingCartAdmin(admin.ModelAdmin):
+class ShoppingCartAdmin(BaseUserRecipeAdmin):
     """Админ-панель для управления списками покупок пользователей."""
-
-    list_display = ('id', 'user', 'recipe')
+    pass

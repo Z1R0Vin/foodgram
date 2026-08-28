@@ -1,8 +1,43 @@
 """Модуль описания моделей для работы с рецептами, ингредиентами и тегами."""
 
+from django.db.models import BooleanField, Exists, OuterRef, Value
+from django.contrib.auth import get_user_model
 from django.core.validators import MinValueValidator
 from django.db import models
-from users.models import User
+
+User = get_user_model()
+
+
+class RecipeQuerySet(models.QuerySet):
+    """Кастомный QuerySet для модели Recipe."""
+
+    def with_user_annotations(self, user):
+        """Добавляет аннотации избранного и корзины покупок."""
+        if user.is_authenticated:
+            return self.annotate(
+                is_favorited=Exists(
+                    user.favorites.filter(recipe=OuterRef('pk'))
+                ),
+                is_in_shopping_cart=Exists(
+                    user.shopping_cart.filter(recipe=OuterRef('pk'))
+                )
+            )
+        return self.annotate(
+            is_favorited=Value(False, output_field=BooleanField()),
+            is_in_shopping_cart=Value(False, output_field=BooleanField())
+        )
+
+
+class NameModel(models.Model):
+    """Абстрактная модель для добавления поля названия."""
+
+    name = models.CharField(
+        'Название',
+        max_length=200,
+    )
+
+    class Meta:
+        abstract = True
 
 
 class Tag(models.Model):
@@ -28,13 +63,9 @@ class Tag(models.Model):
         return self.name
 
 
-class Ingredient(models.Model):
+class Ingredient(NameModel):
     """Модель ингредиентов, используемых в рецептах."""
 
-    name = models.CharField(
-        'Название',
-        max_length=200,
-    )
     measurement_unit = models.CharField(
         'Единица измерения',
         max_length=200,
@@ -49,18 +80,15 @@ class Ingredient(models.Model):
         return f'{self.name}, {self.measurement_unit}'
 
 
-class Recipe(models.Model):
+class Recipe(NameModel):
     """Модель рецепта блюда."""
 
+    objects = RecipeQuerySet.as_manager()
     author = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
         related_name='recipes',
         verbose_name='Автор',
-    )
-    name = models.CharField(
-        'Название',
-        max_length=200,
     )
     image = models.ImageField(
         'Изображение',
@@ -123,7 +151,7 @@ class RecipeIngredient(models.Model):
         verbose_name_plural = 'Ингредиенты в рецептах'
         constraints = [
             models.UniqueConstraint(
-                fields=['recipe', 'ingredient'],
+                fields=('recipe', 'ingredient'),
                 name='unique_recipe_ingredient',
             )
         ]
@@ -133,63 +161,49 @@ class RecipeIngredient(models.Model):
         return f'{self.ingredient.name} - {self.amount}'
 
 
-class Favorite(models.Model):
-    """Модель избранных рецептов пользователя."""
+class BaseUserRecipeRelation(models.Model):
+    """Базовая абстрактная модель для связей пользователя и рецепта."""
 
     user = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
-        related_name='favorites',
         verbose_name='Пользователь',
     )
     recipe = models.ForeignKey(
         Recipe,
         on_delete=models.CASCADE,
-        related_name='favorites',
         verbose_name='Рецепт',
     )
+
+    class Meta:
+        abstract = True
+
+
+class Favorite(BaseUserRecipeRelation):
+    """Модель избранных рецептов."""
 
     class Meta:
         verbose_name = 'Избранное'
         verbose_name_plural = 'Избранное'
+        default_related_name = 'favorites'
         constraints = [
             models.UniqueConstraint(
-                fields=['user', 'recipe'],
+                fields=('user', 'recipe'),
                 name='unique_favorite',
             )
         ]
 
-    def __str__(self):
-        """Возвращает информацию о добавлении рецепта в избранное."""
-        return f'{self.user.username} добавил {self.recipe.name} в избранное'
 
-
-class ShoppingCart(models.Model):
-    """Модель списка покупок пользователя."""
-
-    user = models.ForeignKey(
-        User,
-        on_delete=models.CASCADE,
-        related_name='shopping_cart',
-        verbose_name='Пользователь',
-    )
-    recipe = models.ForeignKey(
-        Recipe,
-        on_delete=models.CASCADE,
-        related_name='shopping_cart',
-        verbose_name='Рецепт',
-    )
+class ShoppingCart(BaseUserRecipeRelation):
+    """Модель списка покупок."""
 
     class Meta:
-        verbose_name = 'Список покупок'
-        verbose_name_plural = 'Списки покупок'
+        verbose_name = 'Корзина покупок'
+        verbose_name_plural = 'Корзина покупок'
+        default_related_name = 'shopping_cart'
         constraints = [
             models.UniqueConstraint(
                 fields=('user', 'recipe'),
                 name='unique_shopping_cart',
             )
         ]
-
-    def __str__(self):
-        """Возвращает информацию о добавлении рецепта в список покупок."""
-        return f'{self.user.username} добавил {self.recipe.name} в покупки'
