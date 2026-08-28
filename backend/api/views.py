@@ -1,4 +1,4 @@
-"""Модуль вьюсетов для управления пользователями, тегами, ингредиентами и рецептами."""
+"""Вьюсетов для управления user, tag, ингредиентами и рецептами."""
 
 from django.db.models import Sum
 from django.http import HttpResponse
@@ -10,16 +10,22 @@ from rest_framework.decorators import action
 from rest_framework.permissions import SAFE_METHODS, AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
-from recipes.models import (Favorite, Ingredient, Recipe, RecipeIngredient,
+from recipes.models import (Favorite,
+                            Ingredient,
+                            Recipe,
+                            RecipeIngredient,
                             ShoppingCart, Tag)
 from users.models import Subscribe, User
 
 from .filters import IngredientFilter, RecipeFilter
 from .pagination import LimitPagination
 from .permissions import IsAuthorOrReadOnly
-from .serializers import (IngredientSerializer, RecipeCreateSerializer,
-                          RecipeReadSerializer, RecipeShortSerializer,
-                          SubscribeSerializer, TagSerializer)
+from .serializers import (IngredientSerializer,
+                          RecipeCreateSerializer,
+                          RecipeReadSerializer,
+                          RecipeShortSerializer,
+                          SubscribeSerializer,
+                          TagSerializer)
 
 
 class UserViewSet(DjoserUserViewSet):
