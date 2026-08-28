@@ -1,11 +1,10 @@
 """Модуль сериализаторов для API пользователей и рецептов."""
-
 import base64
 
 from django.core.files.base import ContentFile
 from djoser.serializers import (
     UserCreateSerializer as DjoserUserCreateSerializer,
-    UserSerializer as DjoserUserSerializer
+    UserSerializer as DjoserUserSerializer,
 )
 from rest_framework import serializers
 
