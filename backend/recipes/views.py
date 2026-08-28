@@ -19,6 +19,12 @@ from .serializers import (IngredientSerializer, RecipeCreateSerializer,
                           TagSerializer)
 
 
+def recipe_short_link_redirect(request, pk):
+    """Для перенаправление которкой ссылки"""
+    recipe = get_object_or_404(Recipe, pk=pk)
+    return redirect(f'/recipes/{recipe.pk}/')
+
+
 class TagViewSet(viewsets.ReadOnlyModelViewSet):
     """Вьюсет для работы с тегами (только чтение)."""
 
@@ -138,8 +144,3 @@ class RecipeViewSet(viewsets.ModelViewSet):
         recipe = get_object_or_404(Recipe, id=pk)
         short_link = request.build_absolute_uri(f'/s/{recipe.id}/')
         return Response({'short-link': short_link}, status=status.HTTP_200_OK)
-
-    def recipe_short_link_redirect(request, pk):
-        """Вьюха для перенаправления по короткой ссылке."""
-        recipe = get_object_or_404(Recipe, pk=pk)
-        return redirect(f'/recipes/{recipe.pk}/')
