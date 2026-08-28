@@ -3,71 +3,53 @@
 import base64
 
 from django.core.files.base import ContentFile
-from djoser.serializers import UserCreateSerializer as DjoserUserCreateSerializer  # noqa
-from djoser.serializers import UserSerializer as DjoserUserSerializer
+from djoser import serializers as djoser_serializers
+from rest_framework import serializers
+
 from recipes.models import (Favorite, Ingredient, Recipe, RecipeIngredient,
                             ShoppingCart, Tag)
-from rest_framework import serializers
 from users.models import Subscribe, User
 
 
 class Base64ImageField(serializers.ImageField):
-    """Поле для обработки изображений, переданных в формате base64."""
+    """Кастомное поле для сериализации изображений в формате Base64."""
 
     def to_internal_value(self, data):
-        """Конвертирует base64-строку в файл изображения."""
         if isinstance(data, str) and data.startswith('data:image'):
             format, imgstr = data.split(';base64,')
             ext = format.split('/')[-1]
-            data = ContentFile(
-                base64.b64decode(imgstr),
-                name='temp.' + ext,
-            )
+            data = ContentFile(base64.b64decode(imgstr), name='temp.' + ext)
         return super().to_internal_value(data)
 
 
-class UserCreateSerializer(DjoserUserCreateSerializer):
-    """Сериализатор для регистрации нового пользователя."""
+class UserCreateSerializer(djoser_serializers.UserCreateSerializer):
+    """Сериализатор для регистрации пользователя."""
 
-    class Meta(DjoserUserCreateSerializer.Meta):
+    class Meta(djoser_serializers.UserCreateSerializer.Meta):
         model = User
         fields = (
-            'email',
-            'id',
-            'username',
-            'first_name',
-            'last_name',
-            'password',
+            'email', 'id', 'username', 'first_name', 'last_name', 'password'
         )
 
 
-class UserSerializer(DjoserUserSerializer):
-    """Сериализатор для отображения профиля пользователя."""
+class UserSerializer(djoser_serializers.UserSerializer):
+    """Сериализатор для отображения пользователя."""
 
     is_subscribed = serializers.SerializerMethodField()
     avatar = Base64ImageField(required=False)
 
-    class Meta(DjoserUserSerializer.Meta):
+    class Meta(djoser_serializers.UserSerializer.Meta):
         model = User
         fields = (
-            'email',
-            'id',
-            'username',
-            'first_name',
-            'last_name',
-            'is_subscribed',
-            'avatar',
+            'email', 'id', 'username', 'first_name', 'last_name',
+            'is_subscribed', 'avatar'
         )
 
     def get_is_subscribed(self, obj):
-        """Проверяет, подписан ли текущий пользователь на автора."""
         request = self.context.get('request')
         if request is None or request.user.is_anonymous:
             return False
-        return Subscribe.objects.filter(
-            user=request.user,
-            author=obj,
-        ).exists()
+        return Subscribe.objects.filter(user=request.user, author=obj).exists()
 
 
 class RecipeShortSerializer(serializers.ModelSerializer):
