@@ -1,4 +1,5 @@
 """Модуль сериализаторов для API пользователей и рецептов."""
+
 import base64
 
 from django.core.files.base import ContentFile
@@ -8,8 +9,14 @@ from djoser.serializers import (
 )
 from rest_framework import serializers
 
-from recipes.models import (Favorite, Ingredient, Recipe, RecipeIngredient,
-                            ShoppingCart, Tag)
+from recipes.models import (
+    Favorite,
+    Ingredient,
+    Recipe,
+    RecipeIngredient,
+    ShoppingCart,
+    Tag,
+)
 from users.models import Subscribe, User
 
 

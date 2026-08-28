@@ -2,7 +2,6 @@
 
 from django.core.validators import MinValueValidator
 from django.db import models
-
 from users.models import User
 
 
@@ -38,7 +37,7 @@ class Ingredient(models.Model):
     )
     measurement_unit = models.CharField(
         'Единица измерения',
-        max_length=200
+        max_length=200,
     )
 
     class Meta:
@@ -70,8 +69,6 @@ class Recipe(models.Model):
     text = models.TextField(
         'Описание',
     )
-    # Связь многие-ко-многим через промежуточную модель RecipeIngredient,
-    # так как нам нужно сохранять дополнительное поле - количество ингредиента.
     ingredients = models.ManyToManyField(
         Ingredient,
         through='RecipeIngredient',
@@ -85,7 +82,7 @@ class Recipe(models.Model):
     )
     cooking_time = models.PositiveSmallIntegerField(
         'Время приготовления',
-        validators=[MinValueValidator(1)]
+        validators=[MinValueValidator(1)],
     )
     pub_date = models.DateTimeField(
         'Дата публикации',
@@ -95,7 +92,6 @@ class Recipe(models.Model):
     class Meta:
         verbose_name = 'Рецепт'
         verbose_name_plural = 'Рецепты'
-        # Сортировка по умолчанию: сначала самые новые рецепты.
         ordering = ('-pub_date',)
 
     def __str__(self):
@@ -104,11 +100,7 @@ class Recipe(models.Model):
 
 
 class RecipeIngredient(models.Model):
-    """Промежуточная модель для связи рецептов и ингредиентов.
-
-    Позволяет хранить точное количество каждого ингредиента для конкретного
-    рецепта.
-    """
+    """Промежуточная модель для связи рецептов и ингредиентов."""
 
     recipe = models.ForeignKey(
         Recipe,
@@ -123,18 +115,16 @@ class RecipeIngredient(models.Model):
     )
     amount = models.PositiveSmallIntegerField(
         'Количество',
-        validators=[MinValueValidator(1)]
+        validators=[MinValueValidator(1)],
     )
 
     class Meta:
         verbose_name = 'Ингредиент в рецепте'
         verbose_name_plural = 'Ингредиенты в рецептах'
         constraints = [
-            # Защита от дубликатов: один и тот же ингредиент
-            # нельзя добавить в один рецепт дважды.
             models.UniqueConstraint(
                 fields=['recipe', 'ingredient'],
-                name='unique_recipe_ingredient'
+                name='unique_recipe_ingredient',
             )
         ]
 
@@ -156,17 +146,16 @@ class Favorite(models.Model):
         Recipe,
         on_delete=models.CASCADE,
         related_name='favorites',
-        verbose_name='Рецепт'
+        verbose_name='Рецепт',
     )
 
     class Meta:
         verbose_name = 'Избранное'
         verbose_name_plural = 'Избранное'
         constraints = [
-            # Пользователь не может добавить один рецепт в избранное дважды.
             models.UniqueConstraint(
                 fields=['user', 'recipe'],
-                name='unique_favorite'
+                name='unique_favorite',
             )
         ]
 
@@ -177,17 +166,18 @@ class Favorite(models.Model):
 
 class ShoppingCart(models.Model):
     """Модель списка покупок пользователя."""
+
     user = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
         related_name='shopping_cart',
-        verbose_name='Пользователь'
+        verbose_name='Пользователь',
     )
     recipe = models.ForeignKey(
         Recipe,
         on_delete=models.CASCADE,
         related_name='shopping_cart',
-        verbose_name='Рецепт'
+        verbose_name='Рецепт',
     )
 
     class Meta:
@@ -195,9 +185,8 @@ class ShoppingCart(models.Model):
         verbose_name_plural = 'Списки покупок'
         constraints = [
             models.UniqueConstraint(
-                # Один и тот же рецепт нельзя добавить в покупки повторно.
                 fields=('user', 'recipe'),
-                name='unique_shopping_cart'
+                name='unique_shopping_cart',
             )
         ]
 
