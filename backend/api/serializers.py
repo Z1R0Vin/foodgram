@@ -3,20 +3,11 @@
 import base64
 
 from django.core.files.base import ContentFile
-from djoser.serializers import (
-    UserCreateSerializer as DjoserUserCreateSerializer,
-    UserSerializer as DjoserUserSerializer,
-)
+from djoser.serializers import UserCreateSerializer as DjoserUserCreateSerializer  # noqa
+from djoser.serializers import UserSerializer as DjoserUserSerializer
+from recipes.models import (Favorite, Ingredient, Recipe, RecipeIngredient,
+                            ShoppingCart, Tag)
 from rest_framework import serializers
-
-from recipes.models import (
-    Favorite,
-    Ingredient,
-    Recipe,
-    RecipeIngredient,
-    ShoppingCart,
-    Tag,
-)
 from users.models import Subscribe, User
 
 

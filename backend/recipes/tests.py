@@ -1,10 +1,9 @@
 """Модуль тегов для проверки API рецептов."""
 
 from django.contrib.auth import get_user_model
+from recipes.models import Ingredient, Recipe, Tag
 from rest_framework import status
 from rest_framework.test import APITestCase
-
-from recipes.models import Ingredient, Recipe, Tag
 
 User = get_user_model()
 
