@@ -1,6 +1,6 @@
 
 
-```markdown
+
 # Проект Foodgram: Деплой и CI/CD
 
 [![CI/CD Status](https://github.com/z1r0vin/foodgram-project-react/actions/workflows/main.yml/badge.svg)](https://github.com/z1r0vin/foodgram-project-react/actions)
@@ -165,5 +165,3 @@ curl -X POST [https://foodgramziro.duckdns.org/api/auth/token/login/](https://fo
 * ✈️ **Telegram:** [@Lisichkinwhbcg](https://www.google.com/search?q=https://t.me/Lisichkinwhbcg)
 
 *Проект разработан в рамках изучения современных технологий деплоя, CI/CD и контейнеризации.*
-
-```

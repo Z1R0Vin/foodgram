@@ -1,9 +1,9 @@
 """Модуль описания моделей для работы с рецептами, ингредиентами и тегами."""
 
-from django.db.models import BooleanField, Exists, OuterRef, Value
 from django.contrib.auth import get_user_model
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.db.models import BooleanField, Exists, OuterRef, Value
 
 User = get_user_model()
 
