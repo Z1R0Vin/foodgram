@@ -1,4 +1,4 @@
-"""Django settings"""
+"""Django settings and configuration parameters."""
 import os
 from pathlib import Path
 

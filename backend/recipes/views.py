@@ -2,7 +2,7 @@
 
 from django.db.models import Sum
 from django.http import HttpResponse
-from django.shortcuts import get_object_or_404
+from django.shortcuts import get_object_or_404, redirect
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
@@ -138,3 +138,8 @@ class RecipeViewSet(viewsets.ModelViewSet):
         recipe = get_object_or_404(Recipe, id=pk)
         short_link = request.build_absolute_uri(f'/s/{recipe.id}/')
         return Response({'short-link': short_link}, status=status.HTTP_200_OK)
+
+    def recipe_short_link_redirect(request, pk):
+        """Вьюха для перенаправления по короткой ссылке."""
+        recipe = get_object_or_404(Recipe, pk=pk)
+        return redirect(f'/recipes/{recipe.pk}/')
