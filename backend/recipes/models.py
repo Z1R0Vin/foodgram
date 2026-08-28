@@ -3,6 +3,7 @@
 # Валидатор проверяющий числовое значение не меньше минимального.
 from django.core.validators import MinValueValidator
 from django.db import models
+
 from users.models import User
 
 
@@ -52,6 +53,7 @@ class Ingredient(models.Model):
 
 class Recipe(models.Model):
     """Модель рецепта блюда."""
+
     author = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
@@ -195,7 +197,7 @@ class ShoppingCart(models.Model):
         constraints = [
             models.UniqueConstraint(
                 # Один и тот же рецепт нельзя добавить в покупки повторно.
-                fields=['user', 'recipe'],
+                fields=('user', 'recipe'),
                 name='unique_shopping_cart'
             )
         ]

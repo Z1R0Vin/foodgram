@@ -5,6 +5,7 @@ import os
 
 from django.conf import settings
 from django.core.management.base import BaseCommand
+
 from recipes.models import Ingredient
 
 
@@ -21,11 +22,13 @@ class Command(BaseCommand):
         # Открываем файл для чтения с явным указанием кодировки UTF-8.
         with open(file_path, 'r', encoding='utf-8') as file:
             reader = csv.reader(file)
-            ingredients = []
-            for row in reader:
-                # row[0] - это название, row[1] - единица измерения
-                ingredients.append(Ingredient(name=row[0],
-                                              measurement_unit=row[1]))
+            ingredients = [
+                Ingredient(
+                    name=name,
+                    measurement_unit=measurement_unit
+                )
+                for name, measurement_unit in reader
+            ]
 
             # Заносим весь список в базу данных за один раз
             Ingredient.objects.bulk_create(ingredients)
