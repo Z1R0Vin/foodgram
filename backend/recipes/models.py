@@ -1,6 +1,5 @@
 """Модуль описания моделей для работы с рецептами, ингредиентами и тегами."""
 
-# Валидатор проверяющий числовое значение не меньше минимального.
 from django.core.validators import MinValueValidator
 from django.db import models
 
