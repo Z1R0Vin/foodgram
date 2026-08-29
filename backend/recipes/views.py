@@ -6,6 +6,6 @@ from .models import Recipe
 
 
 def recipe_short_link_redirect(request, pk):
-    """Для перенаправление которкой ссылки"""
+    """Генерирует редирект на фронтенд-страницу рецепта."""
     recipe = get_object_or_404(Recipe, pk=pk)
-    return redirect(f'/recipes/{recipe.pk}/')
+    return redirect(recipe)

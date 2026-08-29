@@ -3,29 +3,10 @@
 from django.contrib.auth import get_user_model
 from django.core.validators import MinValueValidator
 from django.db import models
-from django.db.models import BooleanField, Exists, OuterRef, Value
+
+from .querysets import RecipeQuerySet
 
 User = get_user_model()
-
-
-class RecipeQuerySet(models.QuerySet):
-    """Кастомный QuerySet для модели Recipe."""
-
-    def with_user_annotations(self, user):
-        """Добавляет аннотации избранного и корзины покупок."""
-        if user.is_authenticated:
-            return self.annotate(
-                is_favorited=Exists(
-                    user.favorites.filter(recipe=OuterRef('pk'))
-                ),
-                is_in_shopping_cart=Exists(
-                    user.shopping_cart.filter(recipe=OuterRef('pk'))
-                )
-            )
-        return self.annotate(
-            is_favorited=Value(False, output_field=BooleanField()),
-            is_in_shopping_cart=Value(False, output_field=BooleanField())
-        )
 
 
 class NameModel(models.Model):
@@ -83,7 +64,6 @@ class Ingredient(NameModel):
 class Recipe(NameModel):
     """Модель рецепта блюда."""
 
-    objects = RecipeQuerySet.as_manager()
     author = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
@@ -116,6 +96,7 @@ class Recipe(NameModel):
         'Дата публикации',
         auto_now_add=True,
     )
+    objects = RecipeQuerySet.as_manager()
 
     class Meta:
         verbose_name = 'Рецепт'
@@ -125,6 +106,10 @@ class Recipe(NameModel):
     def __str__(self):
         """Возвращает название рецепта."""
         return self.name
+
+    def get_absolute_url(self):
+        """Возвращает URL рецепта на фронтенде (единая точка контроля)."""
+        return f'/recipes/{self.id}/'
 
 
 class RecipeIngredient(models.Model):

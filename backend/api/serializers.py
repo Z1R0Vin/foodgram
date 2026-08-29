@@ -210,24 +210,28 @@ class RecipeCreateSerializer(RecipeBaseSerializer):
 
     def create(self, validated_data):
         """Сохраняет новый рецепт с тегами и ингредиентами."""
-        tags = validated_data.pop('tags')
-        ingredients = validated_data.pop('ingredients')
-        validated_data['author'] = self.context['request'].user
-        recipe = super().create(validated_data)
+        data = validated_data.copy()
+        tags = data.pop('tags')
+        ingredients = data.pop('ingredients')
+        data['author'] = self.context['request'].user
+        recipe = super().create(data)
         recipe.tags.set(tags)
         self.create_ingredients(ingredients, recipe)
         return recipe
 
     def update(self, instance, validated_data):
         """Обновляет существующий рецепт."""
-        tags = validated_data.pop('tags', None)
-        ingredients = validated_data.pop('ingredients', None)
+        data = validated_data.copy()
+
+        tags = data.pop('tags', None)
+        ingredients = data.pop('ingredients', None)
+
         if tags is not None:
             instance.tags.set(tags)
         if ingredients is not None:
             instance.ingredients.clear()
             self.create_ingredients(ingredients, instance)
-        return super().update(instance, validated_data)
+        return super().update(instance, data)
 
     def to_representation(self, instance):
         """Возвращает данные рецепта через сериализатор чтения."""
@@ -246,9 +250,10 @@ class FavoriteSerializer(serializers.ModelSerializer):
         validators = []
 
     def validate(self, data):
-        if Favorite.objects.filter(
-            user=data['user'], recipe=data['recipe']
-        ).exists():
+        user = data.get('user')
+        recipe = data.get('recipe')
+
+        if user.favorites.filter(recipe=recipe).exists():
             raise serializers.ValidationError(
                 {'errors': 'Рецепт уже добавлен в избранное.'}
             )
@@ -270,9 +275,10 @@ class ShoppingCartSerializer(serializers.ModelSerializer):
         validators = []
 
     def validate(self, data):
-        if ShoppingCart.objects.filter(
-            user=data['user'], recipe=data['recipe']
-        ).exists():
+        user = data.get('user')
+        recipe = data.get('recipe')
+
+        if user.shopping_cart.filter(recipe=recipe).exists():
             raise serializers.ValidationError(
                 {'errors': 'Рецепт уже добавлен в список покупок.'}
             )
@@ -294,13 +300,14 @@ class SubscriptionCreateSerializer(serializers.ModelSerializer):
         validators = []
 
     def validate(self, data):
-        if data['user'] == data['author']:
+        user = data.get('user')
+        author = data.get('author')
+
+        if user == author:
             raise serializers.ValidationError(
                 {'errors': 'Нельзя подписаться на себя!'}
             )
-        if Subscribe.objects.filter(
-            user=data['user'], author=data['author']
-        ).exists():
+        if author.subscribers.filter(user=user).exists():
             raise serializers.ValidationError(
                 {'errors': 'Вы уже подписаны на этого пользователя!'}
             )

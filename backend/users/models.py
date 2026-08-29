@@ -20,7 +20,8 @@ class User(AbstractUser):
     username = models.CharField(
         'Уникальный юзернейм',
         max_length=150,
-        unique=True,)
+        unique=True,
+    )
     first_name = models.CharField(
         verbose_name='Имя',
         max_length=150,
@@ -39,7 +40,7 @@ class User(AbstractUser):
     # Используем email для входа.
     USERNAME_FIELD = 'email'
     # Обязательные поля при создании суперпользователя.
-    REQUIRED_FIELDS = ['username', 'first_name', 'last_name']
+    REQUIRED_FIELDS = ('username', 'first_name', 'last_name')
 
     class Meta:
         verbose_name = 'Пользователь'
