@@ -1,6 +1,3 @@
-
-
-
 # Проект Foodgram: Деплой и CI/CD
 
 [![CI/CD Status](https://github.com/z1r0vin/foodgram-project-react/actions/workflows/main.yml/badge.svg)](https://github.com/z1r0vin/foodgram-project-react/actions)
